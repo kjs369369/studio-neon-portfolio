@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Í¥ÄÎ¶¨Ïûê ??Studio Neon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0a; --bg-secondary: #111111; --bg-tertiary: #1a1a1a;
+      --accent: #FF0000; --accent-dim: rgba(255,0,0,0.15);
+      --text-primary: #ffffff; --text-secondary: #aaaaaa; --text-muted: #666666;
+      --border: rgba(255,255,255,0.08); --border-accent: rgba(255,0,0,0.2);
+      --glass-bg: rgba(255,255,255,0.04); --glass-border: rgba(255,255,255,0.08);
+      --transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+      --font-heading: 'Outfit', sans-serif; --font-body: 'Inter', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: var(--font-body); background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+
+    .admin-container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+
+    /* ?§Îçî */
+    .admin-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 16px; }
+    .admin-header-left { display: flex; align-items: center; gap: 16px; }
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-secondary); font-size: 0.85rem; text-decoration: none; transition: var(--transition); }
+    .back-btn:hover { border-color: var(--border-accent); color: var(--accent); }
+    .admin-title h1 { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; }
+    .admin-title p { font-size: 0.85rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ???§ÎπÑÍ≤åÏù¥??*/
+    .tab-nav { display: flex; gap: 4px; margin-bottom: 28px; background: var(--bg-tertiary); border-radius: 14px; padding: 4px; border: 1px solid var(--border); }
+    .tab-btn { flex: 1; padding: 12px 20px; text-align: center; border: none; background: none; border-radius: 10px; color: var(--text-muted); font-family: var(--font-body); font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .tab-btn.active { background: var(--accent); color: var(--bg-primary); box-shadow: 0 0 16px rgba(255,0,0,0.2); }
+    .tab-btn:not(.active):hover { color: var(--text-primary); }
+
+    /* ??ÏΩòÌÖêÏ∏?*/
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ?°ÏÖò Î∞?*/
+    .action-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .stat-badges { display: flex; gap: 12px; flex-wrap: wrap; }
+    .stat-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--accent-dim); border: 1px solid var(--border-accent); border-radius: 50px; font-size: 0.82rem; font-weight: 600; color: var(--accent); }
+    .action-buttons { display: flex; gap: 10px; }
+
+    /* Î≤ÑÌäº */
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; border-radius: 10px; font-family: var(--font-body); font-size: 0.85rem; font-weight: 600; cursor: pointer; border: none; transition: var(--transition); }
+    .btn-primary { background: var(--accent); color: var(--bg-primary); box-shadow: 0 0 16px rgba(255,0,0,0.2); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(255,0,0,0.4); }
+    .btn-danger { background: rgba(255,95,87,0.15); color: #ff5f57; border: 1px solid rgba(255,95,87,0.2); }
+    .btn-danger:hover { background: rgba(255,95,87,0.25); }
+    .btn-ghost { background: var(--glass-bg); color: var(--text-secondary); border: 1px solid var(--glass-border); }
+    .btn-ghost:hover { border-color: var(--border-accent); color: var(--text-primary); }
+
+    /* ?åÏù¥Î∏?*/
+    .table-wrapper { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    thead { background: var(--bg-tertiary); }
+    th { padding: 14px 18px; text-align: left; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); white-space: nowrap; border-bottom: 1px solid var(--border); }
+    td { padding: 16px 18px; font-size: 0.88rem; color: var(--text-secondary); border-bottom: 1px solid var(--border); vertical-align: top; }
+    td.msg-cell { max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    td.msg-cell:hover { white-space: normal; word-break: break-word; }
+    tr:hover td { background: rgba(255,0,0,0.02); }
+    tr:last-child td { border-bottom: none; }
+    .num-cell { color: var(--text-muted); font-size: 0.8rem; }
+    .delete-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; padding: 4px 8px; border-radius: 6px; transition: var(--transition); }
+    .delete-btn:hover { color: #ff5f57; background: rgba(255,95,87,0.1); }
+
+    /* Îπ??ÅÌÉú */
+    .empty-state { text-align: center; padding: 80px 24px; color: var(--text-muted); }
+    .empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+    .empty-state h3 { font-family: var(--font-heading); font-size: 1.2rem; color: var(--text-secondary); margin-bottom: 8px; }
+
+    /* ?†Ïä§??*/
+    .toast { position: fixed; bottom: 30px; right: 30px; padding: 14px 24px; background: var(--bg-tertiary); border: 1px solid var(--border-accent); border-radius: 12px; color: var(--accent); font-size: 0.88rem; font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.4); transform: translateY(100px); opacity: 0; transition: all 0.4s cubic-bezier(0.4,0,0.2,1); z-index: 9999; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ?ïÏù∏ ?§Ïù¥?ºÎ°úÍ∑?*/
+    .confirm-overlay { position: fixed; inset: 0; z-index: 5000; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+    .confirm-overlay.show { opacity: 1; visibility: visible; }
+    .confirm-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 20px; padding: 36px; text-align: center; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    .confirm-box h3 { font-family: var(--font-heading); font-size: 1.2rem; margin-bottom: 10px; }
+    .confirm-box p { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 28px; }
+    .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+    .confirm-actions .btn { min-width: 100px; justify-content: center; }
+
+    /* ?ÅÎã¥ ?¥Ïó≠ Ïπ¥Îìú */
+    .chat-session-list { display: flex; flex-direction: column; gap: 16px; }
+    .chat-session-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: var(--transition); }
+    .chat-session-card:hover { border-color: var(--border-accent); }
+    .session-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--bg-tertiary); cursor: pointer; user-select: none; }
+    .session-header-left { display: flex; align-items: center; gap: 12px; }
+    .session-header-left .session-icon { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #7000ff); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0; }
+    .session-meta h4 { font-size: 0.88rem; font-weight: 600; }
+    .session-meta p { font-size: 0.75rem; color: var(--text-muted); }
+    .session-actions { display: flex; gap: 8px; align-items: center; }
+    .session-toggle { background: none; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; transition: var(--transition); padding: 4px; }
+    .session-toggle.expanded { transform: rotate(180deg); }
+    .session-body { display: none; padding: 16px 20px; border-top: 1px solid var(--border); }
+    .session-body.show { display: block; }
+    .session-msg { padding: 8px 0; font-size: 0.85rem; display: flex; gap: 10px; }
+    .session-msg .msg-time { color: var(--text-muted); font-size: 0.75rem; min-width: 70px; flex-shrink: 0; }
+    .session-msg .msg-role { font-weight: 700; min-width: 40px; flex-shrink: 0; }
+    .session-msg .msg-role.user-role { color: var(--accent); }
+    .session-msg .msg-role.bot-role { color: #c084fc; }
+    .session-msg .msg-text { color: var(--text-secondary); word-break: break-word; }
+    .session-msg + .session-msg { border-top: 1px solid rgba(255,255,255,0.03); }
+
+    /* Î∞òÏùë??*/
+    @media (max-width: 768px) {
+      .admin-header { flex-direction: column; align-items: flex-start; }
+      .action-bar { flex-direction: column; align-items: flex-start; }
+      .action-buttons { width: 100%; }
+      .action-buttons .btn { flex: 1; justify-content: center; }
+      .tab-nav { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <!-- ?§Îçî -->
+    <div class="admin-header">
+      <div class="admin-header-left">
+        <a href="index.html" class="back-btn">???¨Ïù¥?∏Î°ú ?åÏïÑÍ∞ÄÍ∏?/a>
+        <div class="admin-title">
+          <h1>??Í¥ÄÎ¶¨Ïûê ?Ä?úÎ≥¥??/h1>
+          <p>?†Ï≤≠ Î∞??ÅÎã¥ ?¥Ïó≠??Í¥ÄÎ¶¨Ìï©?àÎã§</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ???§ÎπÑÍ≤åÏù¥??-->
+    <div class="tab-nav">
+      <button class="tab-btn active" data-tab="submissions">?ìã ?†Ï≤≠ Í¥ÄÎ¶?/button>
+      <button class="tab-btn" data-tab="chatlogs">?í¨ ?ÅÎã¥ ?¥Ïó≠</button>
+    </div>
+
+    <!-- ========== ??1: ?†Ï≤≠ Í¥ÄÎ¶?========== -->
+    <div class="tab-content active" id="tab-submissions">
+      <div class="action-bar">
+        <div class="stat-badges">
+          <div class="stat-badge" id="totalBadge">Ï¥?0Í±?/div>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="downloadCsv">?ì• CSV ?§Ïö¥Î°úÎìú</button>
+          <button class="btn btn-danger" id="clearAll">?óë ?ÑÏ≤¥ ??†ú</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="table-scroll">
+          <table id="dataTable">
+            <thead>
+              <tr>
+                <th>#</th><th>?†Ï≤≠?ºÏãú</th><th>?¥Î¶Ñ</th><th>?∞ÎùΩÏ≤?/th><th>?¥Î©î??/th><th>?úÎπÑ??/th><th>?ÑÎ°ú?ùÌä∏ ?§Î™Ö</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          <div class="empty-icon">?ì≠</div>
+          <h3>?ÑÏßÅ ?†Ï≤≠ ?¥Ïó≠???ÜÏäµ?àÎã§</h3>
+          <p>?¨Ïù¥?∏Ïóê???†Ï≤≠?úÍ? ?úÏ∂ú?òÎ©¥ ?¨Í∏∞???úÏãú?©Îãà??</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ??2: ?ÅÎã¥ ?¥Ïó≠ ========== -->
+    <div class="tab-content" id="tab-chatlogs">
+      <div class="action-bar">
+        <div class="stat-badges">
+          <div class="stat-badge" id="chatTotalBadge">Ï¥?0Í±¥Ïùò ?ÅÎã¥</div>
+          <div class="stat-badge" id="chatMsgBadge">Ï¥?0Í∞?Î©îÏãúÏßÄ</div>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="downloadChatCsv">?ì• CSV ?§Ïö¥Î°úÎìú</button>
+          <button class="btn btn-danger" id="clearChatAll">?óë ?ÑÏ≤¥ ??†ú</button>
+        </div>
+      </div>
+
+      <div id="chatLogContainer">
+        <div class="chat-session-list" id="chatSessionList"></div>
+        <div class="empty-state" id="chatEmptyState" style="display:none;">
+          <div class="empty-icon">?í¨</div>
+          <h3>?ÑÏßÅ ?ÅÎã¥ ?¥Ïó≠???ÜÏäµ?àÎã§</h3>
+          <p>?¨Ïù¥?∏Ïùò Ï±óÎ¥á???µÌï¥ ?ÅÎã¥??ÏßÑÌñâ?òÎ©¥ ?¨Í∏∞???úÏãú?©Îãà??</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ?†Ïä§??-->
+  <div class="toast" id="toast"></div>
+
+  <!-- ?ÑÏ≤¥ ??†ú ?ïÏù∏ -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <h3 id="confirmTitle">???ÑÏ≤¥ ??†ú</h3>
+      <p id="confirmMsg">Î™®Îì† ?∞Ïù¥?∞Í? ?ÅÍµ¨?ÅÏúºÎ°???†ú?©Îãà??</p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirmCancel">Ï∑®ÏÜå</button>
+        <button class="btn btn-danger" id="confirmDelete">??†ú?òÍ∏∞</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === ?ÅÏàò ===
+    const SUBMISSION_KEY = "studioNeonSubmissions";
+    const CHAT_LOG_KEY = "studioNeonChatLogs";
+
+    // === DOM ===
+    const tableBody = document.getElementById("tableBody");
+    const emptyState = document.getElementById("emptyState");
+    const totalBadge = document.getElementById("totalBadge");
+    const downloadBtn = document.getElementById("downloadCsv");
+    const clearAllBtn = document.getElementById("clearAll");
+    const toast = document.getElementById("toast");
+    const confirmOverlay = document.getElementById("confirmOverlay");
+    const confirmCancel = document.getElementById("confirmCancel");
+    const confirmDelete = document.getElementById("confirmDelete");
+    const confirmTitle = document.getElementById("confirmTitle");
+    const confirmMsg = document.getElementById("confirmMsg");
+
+    // ?ÅÎã¥ ?¥Ïó≠ DOM
+    const chatTotalBadge = document.getElementById("chatTotalBadge");
+    const chatMsgBadge = document.getElementById("chatMsgBadge");
+    const chatSessionList = document.getElementById("chatSessionList");
+    const chatEmptyState = document.getElementById("chatEmptyState");
+    const downloadChatCsvBtn = document.getElementById("downloadChatCsv");
+    const clearChatAllBtn = document.getElementById("clearChatAll");
+
+    let pendingDeleteAction = null; // ??†ú ÏΩúÎ∞± ?Ä?•Ïö©
+
+    // === ???ÑÌôò ===
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // =============================================
+    // ?†Ï≤≠ Í¥ÄÎ¶?Î°úÏßÅ
+    // =============================================
+    function getSubmissions() {
+      return JSON.parse(localStorage.getItem(SUBMISSION_KEY) || "[]");
+    }
+
+    function renderSubmissions() {
+      const data = getSubmissions();
+      totalBadge.textContent = `Ï¥?${data.length}Í±?;
+
+      if (data.length === 0) {
+        tableBody.innerHTML = "";
+        emptyState.style.display = "";
+        document.querySelector(".table-scroll").style.display = "none";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      document.querySelector(".table-scroll").style.display = "";
+
+      const sorted = [...data].reverse();
+      tableBody.innerHTML = sorted.map((item, idx) => `
+        <tr>
+          <td class="num-cell">${data.length - idx}</td>
+          <td style="white-space:nowrap;">${escapeHtml(item.date)}</td>
+          <td style="font-weight:600;color:var(--text-primary);">${escapeHtml(item.name)}</td>
+          <td style="white-space:nowrap;">${escapeHtml(item.phone)}</td>
+          <td>${escapeHtml(item.email)}</td>
+          <td><span style="background:var(--accent-dim);color:var(--accent);padding:4px 10px;border-radius:6px;font-size:0.78rem;font-weight:600;">${escapeHtml(item.service)}</span></td>
+          <td class="msg-cell" title="${escapeHtml(item.message)}">${escapeHtml(item.message)}</td>
+          <td><button class="delete-btn" onclick="deleteSubmission(${item.id})" title="??†ú">??/button></td>
+        </tr>
+      `).join("");
+    }
+
+    function deleteSubmission(id) {
+      const data = getSubmissions().filter((i) => i.id !== id);
+      localStorage.setItem(SUBMISSION_KEY, JSON.stringify(data));
+      renderSubmissions();
+      showToast("????™©????†ú?òÏóà?µÎãà??);
+    }
+
+    clearAllBtn.addEventListener("click", () => {
+      showConfirm("???†Ï≤≠ ?¥Ïó≠ ?ÑÏ≤¥ ??†ú", "Î™®Îì† ?†Ï≤≠ ?∞Ïù¥?∞Í? ?ÅÍµ¨ ??†ú?©Îãà??", () => {
+        localStorage.removeItem(SUBMISSION_KEY);
+        renderSubmissions();
+        showToast("???†Ï≤≠ ?¥Ïó≠??Î™®Îëê ??†ú?òÏóà?µÎãà??);
+      });
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      const data = getSubmissions();
+      if (data.length === 0) return;
+      const BOM = "\uFEFF";
+      const headers = ["Î≤àÌò∏","?†Ï≤≠?ºÏãú","?¥Î¶Ñ","?∞ÎùΩÏ≤?,"?¥Î©î??,"?úÎπÑ?§Ïú†??,"?ÑÎ°ú?ùÌä∏?§Î™Ö"];
+      const rows = data.map((item, idx) => [idx+1, `"${item.date}"`, `"${item.name}"`, `"${item.phone}"`, `"${item.email}"`, `"${item.service}"`, `"${(item.message||"").replace(/"/g,'""')}"`]);
+      const csv = BOM + headers.join(",") + "\n" + rows.map(r => r.join(",")).join("\n");
+      downloadFile(csv, `?†Ï≤≠?¥Ïó≠_${dateStr()}.csv`);
+    });
+
+    // =============================================
+    // ?ÅÎã¥ ?¥Ïó≠ Î°úÏßÅ
+    // =============================================
+    function getChatLogs() {
+      return JSON.parse(localStorage.getItem(CHAT_LOG_KEY) || "[]");
+    }
+
+    function renderChatLogs() {
+      const logs = getChatLogs();
+      const totalMsgs = logs.reduce((sum, s) => sum + s.messages.length, 0);
+      chatTotalBadge.textContent = `Ï¥?${logs.length}Í±¥Ïùò ?ÅÎã¥`;
+      chatMsgBadge.textContent = `Ï¥?${totalMsgs}Í∞?Î©îÏãúÏßÄ`;
+
+      if (logs.length === 0) {
+        chatSessionList.innerHTML = "";
+        chatEmptyState.style.display = "";
+        return;
+      }
+
+      chatEmptyState.style.display = "none";
+      const sorted = [...logs].reverse();
+
+      chatSessionList.innerHTML = sorted.map((session, idx) => {
+        // ?¨Ïö©??Î©îÏãúÏßÄÎß?Ïπ¥Ïö¥??(Î¥??òÏòÅ Î©îÏãúÏßÄ ?úÏô∏)
+        const userMsgs = session.messages.filter(m => m.role === "user").length;
+        const preview = session.messages.find(m => m.role === "user");
+        const previewText = preview ? preview.text.substring(0, 40) + (preview.text.length > 40 ? "..." : "") : "(Î©îÏãúÏßÄ ?ÜÏùå)";
+
+        return `
+        <div class="chat-session-card" data-session-id="${session.id}">
+          <div class="session-header" onclick="toggleSession(this)">
+            <div class="session-header-left">
+              <div class="session-icon">?í¨</div>
+              <div class="session-meta">
+                <h4>?ÅÎã¥ #${logs.length - idx} ??${previewText}</h4>
+                <p>${session.start} ¬∑ Î©îÏãúÏßÄ ${session.messages.length}Í∞?(Í≥†Í∞ù ${userMsgs}Í∞?</p>
+              </div>
+            </div>
+            <div class="session-actions">
+              <button class="delete-btn" onclick="event.stopPropagation(); deleteChatSession(${session.id})" title="??†ú">??/button>
+              <span class="session-toggle">??/span>
+            </div>
+          </div>
+          <div class="session-body">
+            ${session.messages.map(m => `
+              <div class="session-msg">
+                <span class="msg-time">${m.time || ""}</span>
+                <span class="msg-role ${m.role === "user" ? "user-role" : "bot-role"}">${m.role === "user" ? "Í≥†Í∞ù" : "Î¥?}</span>
+                <span class="msg-text">${escapeHtml(m.text)}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleSession(headerEl) {
+      const body = headerEl.nextElementSibling;
+      const toggle = headerEl.querySelector(".session-toggle");
+      body.classList.toggle("show");
+      toggle.classList.toggle("expanded");
+    }
+
+    function deleteChatSession(id) {
+      const logs = getChatLogs().filter(s => s.id !== id);
+      localStorage.setItem(CHAT_LOG_KEY, JSON.stringify(logs));
+      renderChatLogs();
+      showToast("???ÅÎã¥ ?¥Ïó≠????†ú?òÏóà?µÎãà??);
+    }
+
+    clearChatAllBtn.addEventListener("click", () => {
+      showConfirm("???ÅÎã¥ ?¥Ïó≠ ?ÑÏ≤¥ ??†ú", "Î™®Îì† Ï±óÎ¥á ?ÅÎã¥ Í∏∞Î°ù???ÅÍµ¨ ??†ú?©Îãà??", () => {
+        localStorage.removeItem(CHAT_LOG_KEY);
+        renderChatLogs();
+        showToast("???ÅÎã¥ ?¥Ïó≠??Î™®Îëê ??†ú?òÏóà?µÎãà??);
+      });
+    });
+
+    downloadChatCsvBtn.addEventListener("click", () => {
+      const logs = getChatLogs();
+      if (logs.length === 0) return;
+      const BOM = "\uFEFF";
+      const headers = ["?ÅÎã¥Î≤àÌò∏","?ÅÎã¥?úÏûë","Î©îÏãúÏßÄ?úÍ∞Ñ","Î∞úÏã†??,"?¥Ïö©"];
+      const rows = [];
+      logs.forEach((session, sIdx) => {
+        session.messages.forEach(m => {
+          rows.push([
+            sIdx + 1,
+            `"${session.start}"`,
+            `"${m.time || ""}"`,
+            m.role === "user" ? "Í≥†Í∞ù" : "AIÎ¥?,
+            `"${m.text.replace(/"/g, '""')}"`,
+          ]);
+        });
+      });
+      const csv = BOM + headers.join(",") + "\n" + rows.map(r => r.join(",")).join("\n");
+      downloadFile(csv, `?ÅÎã¥?¥Ïó≠_${dateStr()}.csv`);
+    });
+
+    // =============================================
+    // Í≥µÌÜµ ?†Ìã∏
+    // =============================================
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str || "";
+      return div.innerHTML;
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function showConfirm(title, msg, onConfirm) {
+      confirmTitle.textContent = title;
+      confirmMsg.textContent = msg;
+      pendingDeleteAction = onConfirm;
+      confirmOverlay.classList.add("show");
+    }
+
+    confirmCancel.addEventListener("click", () => {
+      confirmOverlay.classList.remove("show");
+      pendingDeleteAction = null;
+    });
+
+    confirmDelete.addEventListener("click", () => {
+      if (pendingDeleteAction) pendingDeleteAction();
+      confirmOverlay.classList.remove("show");
+      pendingDeleteAction = null;
+    });
+
+    function dateStr() {
+      const now = new Date();
+      return `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,"0")}${String(now.getDate()).padStart(2,"0")}`;
+    }
+
+    function downloadFile(content, filename) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast(`??${filename} ?§Ïö¥Î°úÎìú ?ÑÎ£å`);
+    }
+
+    // === Ï¥àÍ∏∞ ?åÎçîÎß?===
+    renderSubmissions();
+    renderChatLogs();
+  </script>
+</body>
+</html>

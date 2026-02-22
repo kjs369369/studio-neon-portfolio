@@ -1,0 +1,19 @@
+# 빌드/환경 파일
+node_modules/
+.env
+.env.local
+chatbot-config.js
+
+# Vercel
+.vercel/
+
+# 시스템 파일
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 에디터
+.vscode/
+.idea/
+*.swp
+*.swo
